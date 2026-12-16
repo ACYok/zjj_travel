@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 标题适配子页面（默认值+子页面可自定义） -->
+    <title>{% block title %}张家界智慧旅游{% endblock %}</title>
+    <!-- 外部依赖：Bootstrap+Font Awesome（保持版本一致，避免冲突） -->
+    <link href="{{ url_for('static',filename='css/all.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static',filename='css/bootstrap.min.css')}}" rel="stylesheet">
+    <!-- 自定义CSS：确保路径正确，优先加载外部依赖再加载自定义样式 -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- 页面图标：提升辨识度，需在static/images下放置favicon.ico -->
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.ico') }}" type="image/x-icon">
+</head>
+<body>
+    <!-- 导航栏：优化高亮状态+交互体验 -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-success" href="{{ url_for('main.index') }}">
+                <i class="fas fa-mountain me-2"></i>张家界智慧旅游
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="切换导航">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <!-- 当前页面高亮：用request.path匹配，无需手动切换 -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == url_for('main.index') %}active fw-semibold{% endif %}" href="{{ url_for('main.index') }}">
+                            首页
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.attractions') }}">景点</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.weather') }}">天气</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.about') }}">关于我们</a>
+                    </li>
+                </ul>
+
+                <!-- 新增登录/注册入口：和index.html、login路由呼应 -->
+{#                <div class="navbar-nav">#}
+{#                    <a class="nav-link text-success" href="{{ url_for('main.login') }}">#}
+{#                        <i class="fas fa-user-circle me-1"></i>登录/注册#}
+{#                    </a>#}
+{#                </div>#}
+                <ul class="navbar-nav">
+                    {% if current_user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user me-1"></i>{{ current_user.username }}
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{{ url_for('main.profile') }}"><i class="fas fa-user-circle me-2"></i>个人中心</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ url_for('main.logout') }}"><i class="fas fa-sign-out-alt me-2"></i>退出登录</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('main.login') }}">登录</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('main.register') }}">注册</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash消息：修复关闭按钮bug+优化样式 -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container mt-3">
+                {% for category, message in messages %}
+                    <!-- 支持不同类型消息（成功/错误/信息），默认info -->
+                    <div class="alert alert-{{ category if category else 'info' }} alert-dismissible fade show shadow-sm" role="alert">
+                        {{ message }}
+                        <!-- 修复data-bs-dismiss属性拼写错误（原data-bs dismiss） -->
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- 主要内容：增加内边距，避免内容贴边 -->
+    <main class="py-3">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- 页脚：优化布局+增加交互入口 -->
+    <footer class="bg-dark text-light py-5 mt-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <h5 class="text-success fw-bold mb-3">张家界智慧旅游</h5>
+                    <p class="mb-2 text-muted">探索世界最长高山索道和玻璃栈道</p>
+                    <p class="mb-0 text-muted">体验自然奇观，解锁智慧旅行新方式</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <!-- 新增联系入口，方便用户咨询 -->
+                    <div class="mb-2">
+                        <a href="tel:400-123-4567" class="text-light me-3"><i class="fas fa-phone-alt me-1"></i>400-123-4567</a>
+                        <a href="mailto:service@zjjtravel.com" class="text-light"><i class="fas fa-envelope me-1"></i>在线咨询</a>
+                    </div>
+                    <p class="mb-0 text-muted">&copy; 2024 张家界智慧旅游. 保留所有权利.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 外部JS：确保Bootstrap交互正常（如折叠菜单、关闭alert） -->
+    <script src="{{ url_for('static',filename='js/bootstrap.bundle.min.js') }}"></script>
+    <!-- 自定义JS：路径正确，支持子页面扩展脚本 -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

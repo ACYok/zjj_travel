@@ -1,0 +1,38 @@
+/* style.css */
+.hero-section {
+    height: 500px;
+    background: url('/static/images/hero-bg.jpg') center center no-repeat;
+    background-size: cover;
+    position: relative;
+}
+.hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+.attraction-card .card-img-wrapper {
+    height: 200px;
+    overflow: hidden;
+}
+.attraction-card .card-img-top {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+.attraction-card:hover .card-img-top {
+    transform: scale(1.05);
+}
+.service-item {
+    padding: 20px;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+}
+.service-item:hover {
+    transform: translateY(-5px);
+}

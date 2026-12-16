@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block title %}天气预报 - 张家界智慧旅游{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12 text-center mb-5">
+            <h1 class="display-5 fw-bold text-success">张家界天气</h1>
+            <p class="lead text-muted">实时天气信息，助您规划完美行程</p>
+        </div>
+    </div>
+    
+    <!-- 当前天气 -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-lg-8">
+            <div class="card shadow-lg current-weather">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-6 text-center text-md-start">
+                            <h3 class="mb-1">{{ current_weather.city if current_weather else '张家界市' }}</h3>
+                            <p class="text-muted mb-3">{{ current_weather.timestamp if current_weather else '2024年10月20日 星期一' }}</p>
+                            <div class="d-flex align-items-center justify-content-center justify-content-md-start">
+                                {% if current_weather and current_weather.icon %}
+                                    <img src="https://openweathermap.org/img/wn/{{ current_weather.icon }}@2x.png" 
+                                         alt="天气图标" class="weather-icon me-3">
+                                {% else %}
+                                    <i class="fas fa-sun fa-3x text-warning me-3"></i>
+                                {% endif %}
+                                <div>
+                                    <h2 class="display-4 mb-0">{{ current_weather.temperature if current_weather else '22' }}°C</h2>
+                                    <p class="mb-0 text-muted">{{ current_weather.description if current_weather else '晴朗' }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <div class="weather-detail">
+                                        <i class="fas fa-eye text-primary"></i>
+                                        <div class="ms-2">
+                                            <small class="text-muted d-block">能见度</small>
+                                            <strong>{{ current_weather.visibility if current_weather else '10' }}km</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="weather-detail">
+                                        <i class="fas fa-tint text-info"></i>
+                                        <div class="ms-2">
+                                            <small class="text-muted d-block">湿度</small>
+                                            <strong>{{ current_weather.humidity if current_weather else '65' }}%</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="weather-detail">
+                                        <i class="fas fa-wind text-secondary"></i>
+                                        <div class="ms-2">
+                                            <small class="text-muted d-block">风速</small>
+                                            <strong>{{ current_weather.wind_speed if current_weather else '12' }}km/h</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="weather-detail">
+                                        <i class="fas fa-thermometer-half text-danger"></i>
+                                        <div class="ms-2">
+                                            <small class="text-muted d-block">体感温度</small>
+                                            <strong>{{ current_weather.feels_like if current_weather else '24' }}°C</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 7天预报 -->
+    <div class="row">
+        <div class="col-12">
+            <h3 class="mb-4">7天天气预报</h3>
+            <div class="row g-3">
+                {% if forecast %}
+                    {% for day in forecast %}
+                    <div class="col-lg-1-7 col-md-3 col-sm-6">
+                        <div class="card weather-forecast text-center">
+                            <div class="card-body p-3">
+                                <h6 class="card-title">{{ day.day_name }}</h6>
+                                {% if day.icon %}
+                                    <img src="https://openweathermap.org/img/wn/{{ day.icon }}.png" 
+                                         alt="天气图标" class="weather-forecast-icon my-2">
+                                {% else %}
+                                    <i class="fas fa-sun fa-2x text-warning my-2"></i>
+                                {% endif %}
+                                <p class="mb-1"><strong>{{ day.temperature_max }}°C</strong></p>
+                                <small class="text-muted">{{ day.temperature_min }}°C</small>
+                                <div class="mt-2">
+                                    <small class="text-muted d-block">{{ day.description }}</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <!-- 默认预报数据 -->
+                    <div class="col-lg-1-7 col-md-3 col-sm-6">
+                        <div class="card weather-forecast text-center">
+                            <div class="card-body p-3">
+                                <h6 class="card-title">今天</h6>
+                                <i class="fas fa-sun fa-2x text-warning my-2"></i>
+                                <p class="mb-1"><strong>22°C</strong></p>
+                                <small class="text-muted">15°C</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-1-7 col-md-3 col-sm-6">
+                        <div class="card weather-forecast text-center">
+                            <div class="card-body p-3">
+                                <h6 class="card-title">明天</h6>
+                                <i class="fas fa-cloud-sun fa-2x text-info my-2"></i>
+                                <p class="mb-1"><strong>20°C</strong></p>
+                                <small class="text-muted">13°C</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-1-7 col-md-3 col-sm-6">
+                        <div class="card weather-forecast text-center">
+                            <div class="card-body p-3">
+                                <h6 class="card-title">后天</h6>
+                                <i class="fas fa-cloud-rain fa-2x text-primary my-2"></i>
+                                <p class="mb-1"><strong>18°C</strong></p>
+                                <small class="text-muted">12°C</small>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- 旅游建议 -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title text-success">
+                        <i class="fas fa-lightbulb me-2"></i>旅游建议
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="suggestion-item">
+                                <i class="fas fa-tshirt text-primary me-2"></i>
+                                <strong>穿衣建议：</strong>适合穿薄外套和长裤
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="suggestion-item">
+                                <i class="fas fa-umbrella text-info me-2"></i>
+                                <strong>出行建议：</strong>天气晴朗，适合户外活动
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="suggestion-item">
+                                <i class="fas fa-sun-protection-factor text-warning me-2"></i>
+                                <strong>防晒建议：</strong>紫外线较强，建议做好防晒
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.weather-detail {
+    display: flex;
+    align-items: center;
+}
+
+.weather-forecast {
+    transition: transform 0.2s;
+}
+
+.weather-forecast:hover {
+    transform: translateY(-5px);
+}
+
+.current-weather {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.current-weather .text-muted {
+    color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.suggestion-item {
+    margin-bottom: 1rem;
+}
+
+.weather-icon {
+    width: 80px;
+    height: 80px;
+}
+
+.weather-forecast-icon {
+    width: 50px;
+    height: 50px;
+}
+
+@media (min-width: 992px) {
+    .col-lg-1-7 {
+        flex: 0 0 auto;
+        width: 14.285714%;
+    }
+}
+</style>
+{% endblock %}

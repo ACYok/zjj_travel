@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}{{ attraction.name }} - 张家界智慧旅游{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12 mb-5">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="display-4 fw-bold text-success">{{ attraction.name }}</h1>
+                {% if current_user.is_authenticated %}
+                    <form id="favorite-form" action="" method="POST" class="ml-4">
+                        {% if is_favorited %}
+                            <button type="submit" formaction="{{ url_for('main.remove_favorite', attraction_id=attraction.id) }}" 
+                                    class="btn btn-outline-danger">
+                                <i class="fas fa-heart"></i> 已收藏
+                            </button>
+                        {% else %}
+                            <button type="submit" formaction="{{ url_for('main.add_favorite', attraction_id=attraction.id) }}" 
+                                    class="btn btn-outline-success">
+                                <i class="far fa-heart"></i> 收藏
+                            </button>
+                        {% endif %}
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mb-5">
+        <!-- 景点图片 -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm">
+                <img src="{{ attraction.image_url or '/static/images/default-attraction.jpg' }}" 
+                     class="card-img-top w-100" style="height: 400px; object-fit: cover;" alt="{{ attraction.name }}">
+            </div>
+        </div>
+        
+        <!-- 景点信息 -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <!-- 评分 -->
+                    <div class="mb-4">
+                        <h5 class="card-title">景点评分</h5>
+                        <div class="d-flex items-center">
+                            <div class="rating mr-2">
+                                {% for i in range(5) %}
+                                    {% if i < attraction.score %}
+                                        <i class="fas fa-star text-warning"></i>
+                                    {% else %}
+                                        <i class="far fa-star text-warning"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                <span class="text-muted ml-1">{{ attraction.score }}分</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 价格 -->
+                    <div class="mb-4">
+                        <h5 class="card-title">门票价格</h5>
+                        <p class="text-xl font-bold text-success">
+                            {% if attraction.price > 0 %}
+                                ¥{{ "%.2f"|format(attraction.price) }}
+                            {% else %}
+                                免费
+                            {% endif %}
+                        </p>
+                    </div>
+                    
+                    <!-- 地址 -->
+                    <div class="mb-4">
+                        <h5 class="card-title">景点地址</h5>
+                        <p class="text-muted"><i class="fas fa-map-marker-alt text-danger mr-2"></i>{{ attraction.address }}</p>
+                    </div>
+                    
+                    <!-- 创建时间 -->
+                    <div class="mb-4">
+                        <h5 class="card-title">收录时间</h5>
+                        <p class="text-muted">{{ attraction.create_time.strftime('%Y-%m-%d') }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 景点描述 -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">景点介绍</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-lg">{{ attraction.description }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 相关推荐 -->
+    <div class="row mb-5">
+        <div class="col-12 mb-4">
+            <h2 class="h4 fw-bold">相关推荐</h2>
+        </div>
+        <div class="col-12">
+            <div class="row g-4">
+                {% for related_attraction in related_attractions %}
+                <div class="col-md-3">
+                    <div class="card h-100 shadow-sm">
+                        <img src="{{ related_attraction.image_url or '/static/images/default-attraction.jpg' }}" 
+                             class="card-img-top" style="height: 150px; object-fit: cover;" alt="{{ related_attraction.name }}">
+                        <div class="card-body">
+                            <h5 class="card-title text-truncate">{{ related_attraction.name }}</h5>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="rating">
+                                    {% for i in range(5) %}
+                                        {% if i < related_attraction.score %}
+                                            <i class="fas fa-star text-warning"></i>
+                                        {% else %}
+                                            <i class="far fa-star text-warning"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                                <span class="text-success">{{ "%.2f"|format(related_attraction.price) if related_attraction.price > 0 else "免费" }}</span>
+                            </div>
+                            <a href="{{ url_for('main.attraction_detail', id=related_attraction.id) }}" 
+                               class="btn btn-success btn-sm mt-2 w-100">查看详情</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- 返回列表 -->
+    <div class="row">
+        <div class="col-12 text-center">
+            <a href="{{ url_for('main.attractions') }}" class="btn btn-outline-success">
+                <i class="fas fa-arrow-left mr-2"></i> 返回景点列表
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

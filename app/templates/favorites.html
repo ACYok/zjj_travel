@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的收藏 - 张家界旅游管理系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    {% include 'base.html' %}
+    
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-md overflow-hidden">
+            <div class="bg-blue-600 text-white p-6">
+                <h1 class="text-2xl font-bold">个人中心</h1>
+                <p class="text-blue-100">管理您的个人信息和设置</p>
+            </div>
+            
+            <div class="p-6">
+                <!-- 左侧导航 -->
+                <div class="flex flex-col md:flex-row gap-6">
+                    <div class="md:w-1/4">
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h2 class="text-lg font-semibold mb-4">功能菜单</h2>
+                            <ul class="space-y-2">
+                                <li>
+                                    <a href="{{ url_for('main.profile') }}" class="block py-2 px-4 hover:bg-gray-100 rounded transition-colors">
+                                        个人信息
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url_for('main.change_password') }}" class="block py-2 px-4 hover:bg-gray-100 rounded transition-colors">
+                                        修改密码
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url_for('main.favorites') }}" class="block py-2 px-4 bg-blue-50 text-blue-600 rounded hover:bg-blue-100 transition-colors">
+                                        我的收藏
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="block py-2 px-4 hover:bg-gray-100 rounded transition-colors">
+                                        我的订单
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url_for('main.logout') }}" class="block py-2 px-4 text-red-600 hover:bg-red-50 rounded transition-colors">
+                                        退出登录
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- 右侧内容 -->
+                    <div class="md:w-3/4">
+                        <div class="bg-white border border-gray-200 rounded-lg p-6">
+                            <h2 class="text-xl font-bold mb-4">我的收藏</h2>
+                            
+                            <!-- 闪现消息 -->
+                            {% with messages = get_flashed_messages(with_categories=true) %}
+                                {% if messages %}
+                                    {% for category, message in messages %}
+                                        <div class="mb-4 p-3 bg-green-100 text-green-700 rounded">
+                                            {{ message }}
+                                        </div>
+                                    {% endfor %}
+                                {% endif %}
+                            {% endwith %}
+                            
+                            {% if favorite_attractions %}
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    {% for attraction in favorite_attractions %}
+                                        <div class="border border-gray-200 rounded-lg overflow-hidden">
+                                            {% if attraction.image_url %}
+                                                <img src="{{ attraction.image_url }}" class="w-full h-48 object-cover" alt="{{ attraction.name }}">
+                                            {% else %}
+                                                <div class="w-full h-48 bg-gray-200 flex items-center justify-center text-gray-500">
+                                                    暂无图片
+                                                </div>
+                                            {% endif %}
+                                            <div class="p-4">
+                                                <h5 class="font-bold text-gray-800">{{ attraction.name }}</h5>
+                                                <p class="text-gray-600 text-sm mt-1 truncate">{{ attraction.address }}</p>
+                                                <div class="flex justify-between items-center mt-2">
+                                                    <span class="text-red-600 font-bold">¥{{ attraction.price }}</span>
+                                                    <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs">评分: {{ attraction.score }}</span>
+                                                </div>
+                                                <p class="text-gray-400 text-xs mt-2">收藏时间: {{ attraction.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                                                <div class="mt-3 flex space-x-2">
+                                                    <a href="{{ url_for('main.attraction_detail', id=attraction.id) }}" class="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700 transition-colors">查看详情</a>
+                                                    <form action="{{ url_for('main.remove_favorite', attraction_id=attraction.id) }}" method="POST">
+                                                        <button type="submit" class="px-3 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700 transition-colors">取消收藏</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="bg-gray-50 p-8 rounded-lg text-center">
+                                    <p class="text-gray-600 mb-4">您还没有收藏任何景点</p>
+                                    <a href="{{ url_for('main.attractions') }}" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">去浏览景点</a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

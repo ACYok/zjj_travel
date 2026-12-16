@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+
+{% block title %}张家界智慧旅游 - 探索自然奇观{% endblock %}
+
+{% block content %}
+<!-- 英雄区：替换为张家界全景图，增强视觉冲击 -->
+<section class="hero-section">
+    <div class="hero-overlay">
+        <div class="container">
+            <div class="row justify-content-center text-center">
+                <div class="col-lg-8 col-md-10">
+                    <h1 class="display-4 fw-bold text-white mb-4">张家界自然奇观</h1>
+                    <p class="lead text-white mb-5">峰林三千，秀水八百，解锁智慧旅行新体验</p>
+                    <a href="/attractions" class="btn btn-success btn-lg shadow-lg">
+                        <i class="fas fa-compass me-2"></i>探索热门景点
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 景点推荐：锚点定位+优化布局 -->
+<section id="attractions" class="py-6">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center mb-6">
+                <h2 class="display-6 fw-bold text-success">热门景点推荐</h2>
+                <p class="lead text-muted">精选张家界必游地标，沉浸式体验自然之美</p>
+                <!-- 分隔线 -->
+                <div class="w-25 mx-auto mt-2 border-bottom border-success"></div>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            {% if attractions %}
+                {% for attraction in attractions %}
+                <div class="col-lg-4 col-md-6 col-sm-12">
+                    <div class="card attraction-card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
+                        <!-- 景点图片：兜底图+hover缩放 -->
+                        <div class="card-img-wrapper">
+                            <img src="{{ attraction.image_url or '/static/images/default-attraction.jpg' }}"
+                                 class="card-img-top" alt="{{ attraction.name }}"
+                                 onerror="this.src='/static/images/default-attraction.jpg'">
+                        </div>
+                        <div class="card-body d-flex flex-column p-4">
+                            <h5 class="card-title fw-bold text-dark">{{ attraction.name }}</h5>
+                            <p class="text-success small mb-2">
+                                <i class="fas fa-map-marker-alt me-1"></i>{{ attraction.address }}
+                            </p>
+                            <!-- 描述：自动截断+展开省略号 -->
+                            <p class="card-text text-muted flex-grow-1 mb-3">
+                                {{ attraction.description[:120] }}{% if attraction.description|length > 120 %}...{% endif %}
+                            </p>
+                            <!-- 评分+价格+按钮：优化排版 -->
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <!-- 评分星星：精确到0.5分 -->
+                                    <div class="rating me-3">
+                                        {% set full_stars = attraction.rating|int %}
+                                        {% set has_half = attraction.rating - full_stars >= 0.5 %}
+                                        
+                                        {% for i in range(full_stars) %}
+                                            <i class="fas fa-star text-warning"></i>
+                                        {% endfor %}
+                                        {% if has_half %}
+                                            <i class="fas fa-star-half-alt text-warning"></i>
+                                            {% set empty_stars = 4 - full_stars %}
+                                        {% else %}
+                                            <i class="far fa-star text-warning"></i>
+                                            {% set empty_stars = 5 - full_stars %}
+                                        {% endif %}
+                                        {% for i in range(empty_stars) %}
+                                            <i class="far fa-star text-warning"></i>
+                                        {% endfor %}
+                                        <span class="text-dark ms-1">{{ attraction.rating }}</span>
+                                    </div>
+                                    <!-- 价格 -->
+                                    <span class="fw-bold text-success">¥{{ attraction.price }}</span>
+                                </div>
+                                <a href="#" class="btn btn-outline-success btn-sm rounded-pill">
+                                    <i class="fas fa-info-circle me-1"></i>详情
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <!-- 无数据时默认景点卡片 -->
+                <div class="col-lg-4 col-md-6 col-sm-12">
+                    <div class="card attraction-card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
+                        <div class="card-img-wrapper">
+                            <img src="/static/images/tianmen-mountain.jpg" class="card-img-top" alt="天门山">
+                        </div>
+                        <div class="card-body d-flex flex-column p-4">
+                            <h5 class="card-title fw-bold text-dark">天门山国家森林公园</h5>
+                            <p class="text-success small mb-2">
+                                <i class="fas fa-map-marker-alt me-1"></i>湖南省张家界市永定区
+                            </p>
+                            <p class="card-text text-muted flex-grow-1 mb-3">
+                                天门洞奇观震撼人心，世界最长高山索道+玻璃栈道，挑战感官极限
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <div class="rating me-3">
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star-half-alt text-warning"></i>
+                                        <span class="text-dark ms-1">4.9</span>
+                                    </div>
+                                    <span class="fw-bold text-success">¥275</span>
+                                </div>
+                                <a href="#" class="btn btn-outline-success btn-sm rounded-pill">
+                                    <i class="fas fa-info-circle me-1"></i>详情
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 col-sm-12">
+                    <div class="card attraction-card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
+                        <div class="card-img-wrapper">
+                            <img src="/static/images/zhangjiajie-forest.jpg" class="card-img-top" alt="张家界国家森林公园">
+                        </div>
+                        <div class="card-body d-flex flex-column p-4">
+                            <h5 class="card-title fw-bold text-dark">张家界国家森林公园</h5>
+                            <p class="text-success small mb-2">
+                                <i class="fas fa-map-marker-alt me-1"></i>湖南省张家界市武陵源区
+                            </p>
+                            <p class="card-text text-muted flex-grow-1 mb-3">
+                                世界自然遗产，峰林、峡谷、溪流交织，《阿凡达》悬浮山取景地
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <div class="rating me-3">
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="far fa-star text-warning"></i>
+                                        <span class="text-dark ms-1">4.8</span>
+                                    </div>
+                                    <span class="fw-bold text-success">¥225</span>
+                                </div>
+                                <a href="#" class="btn btn-outline-success btn-sm rounded-pill">
+                                    <i class="fas fa-info-circle me-1"></i>详情
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 col-sm-12">
+                    <div class="card attraction-card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
+                        <div class="card-img-wrapper">
+                            <img src="/static/images/glass-bridge.jpg" class="card-img-top" alt="大峡谷玻璃桥">
+                        </div>
+                        <div class="card-body d-flex flex-column p-4">
+                            <h5 class="card-title fw-bold text-dark">大峡谷玻璃桥</h5>
+                            <p class="text-success small mb-2">
+                                <i class="fas fa-map-marker-alt me-1"></i>湖南省张家界市慈利县
+                            </p>
+                            <p class="card-text text-muted flex-grow-1 mb-3">
+                                世界最高最长玻璃桥，漫步云端之上，感受凌空观景的惊险与刺激
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <div class="rating me-3">
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star-half-alt text-warning"></i>
+                                        <span class="text-dark ms-1">4.7</span>
+                                    </div>
+                                    <span class="fw-bold text-success">¥148</span>
+                                </div>
+                                <a href="#" class="btn btn-outline-success btn-sm rounded-pill">
+                                    <i class="fas fa-info-circle me-1"></i>详情
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- 查看更多按钮 -->
+        <div class="text-center mt-8">
+            <a href="#" class="btn btn-outline-success btn-lg rounded-pill px-5">
+                <i class="fas fa-th-list me-2"></i>查看全部景点
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- 特色服务：优化图标+卡片样式 -->
+<section class="py-6 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center mb-6">
+                <h2 class="display-6 fw-bold text-success">智慧旅游服务</h2>
+                <p class="lead text-muted">科技赋能旅行，让每一次探索都更便捷</p>
+                <div class="w-25 mx-auto mt-2 border-bottom border-success"></div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6 col-sm-12">
+                <div class="service-item text-center p-5 bg-white rounded-4 shadow-sm">
+                    <div class="bg-success/10 w-16 h-16 mx-auto mb-4 rounded-circle flex items-center justify-center">
+                        <i class="fas fa-route fa-2x text-success"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">智能导览</h5>
+                    <p class="text-muted">AI推荐最佳游览路线，避开人流高峰</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 col-sm-12">
+                <div class="service-item text-center p-5 bg-white rounded-4 shadow-sm">
+                    <div class="bg-success/10 w-16 h-16 mx-auto mb-4 rounded-circle flex items-center justify-center">
+                        <i class="fas fa-cloud-sun fa-2x text-success"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">实时天气</h5>
+                    <p class="text-muted">精准预报景区天气，合理规划出行时间</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 col-sm-12">
+                <div class="service-item text-center p-5 bg-white rounded-4 shadow-sm">
+                    <div class="bg-success/10 w-16 h-16 mx-auto mb-4 rounded-circle flex items-center justify-center">
+                        <i class="fas fa-ticket-alt fa-2x text-success"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">在线订票</h5>
+                    <p class="text-muted">一键预订景点门票，无需现场排队等候</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 col-sm-12">
+                <div class="service-item text-center p-5 bg-white rounded-4 shadow-sm">
+                    <div class="bg-success/10 w-16 h-16 mx-auto mb-4 rounded-circle flex items-center justify-center">
+                        <i class="fas fa-headset fa-2x text-success"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">24小时客服</h5>
+                    <p class="text-muted">全天候在线支持，解答旅行疑问</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 订阅区域：新增用户留存入口 -->
+<section class="py-6 bg-success/5">
+    <div class="container">
+        <div class="row justify-content-center text-center">
+            <div class="col-lg-7">
+                <h2 class="display-6 fw-bold text-success mb-3">获取最新旅游资讯</h2>
+                <p class="text-muted mb-5">订阅我们的 newsletter，第一时间获取景点活动、优惠政策</p>
+                <form class="d-flex flex-wrap justify-center gap-2">
+                    <input type="email" class="form-control px-4 py-2 rounded-pill flex-grow-1 max-w-md" 
+                           placeholder="请输入您的邮箱" required>
+                    <button type="submit" class="btn btn-success px-5 py-2 rounded-pill shadow-sm">
+                        <i class="fas fa-paper-plane me-1"></i>订阅
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<!-- 新增平滑滚动脚本，适配锚点跳转 -->
+<script>
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            const targetElement = document.querySelector(targetId);
+            if (targetElement) {
+                window.scrollTo({
+                    top: targetElement.offsetTop - 80, // 避开导航栏
+                    behavior: 'smooth'
+                });
+            }
+        });
+    });
+
+    // 图片加载动画（可选）
+    document.addEventListener('DOMContentLoaded', function() {
+        const images = document.querySelectorAll('.card-img-top');
+        images.forEach(img => {
+            img.style.opacity = '0';
+            img.style.transition = 'opacity 0.5s ease';
+            img.onload = function() {
+                img.style.opacity = '1';
+            }
+            // 触发已缓存图片的加载事件
+            if (img.complete) img.onload();
+        });
+    });
+{% endblock %}
